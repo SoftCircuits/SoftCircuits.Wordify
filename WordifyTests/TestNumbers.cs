@@ -201,10 +201,16 @@ namespace WordifyTests
                 new(0.0m, "zero"),
                 new(0.0001m, "zero"),
                 new(0.25m, "zero"),
-                new(0.5m, "zero"),
+                new(0.5m, "one"),
                 new(0.5001m, "one"),
                 new(0.75m, "one"),
                 new(0.9999m, "one"),
+                new(-0.0001m, "zero"),
+                new(-0.5m, "negative one"),
+                new (1.5m, "two"),
+                new (2.5m, "three"),
+                new (-2.5m, "negative three"),
+                new (1234.4m, "one thousand two hundred thirty-four"),
             ]),
             new(FractionOption.Truncate,
             [
@@ -214,6 +220,42 @@ namespace WordifyTests
                 new(0.5m, "zero"),
                 new(0.75m, "zero"),
                 new(0.9999m, "zero"),
+                new(-0.0001m, "zero"),
+                new(-0.5m, "zero"),
+                new (1234.9m, "one thousand two hundred thirty-four"),
+                new (-345.7m, "negative three hundred forty-five"),
+            ]),
+            new(FractionOption.Decimal,
+            [
+                new(0.0m, "zero"),
+                new(0.0001m, "zero and .0001"),
+                new(0.25m, "zero and .25"),
+                new(0.5m, "zero and .5"),
+                new(0.75m, "zero and .75"),
+                new(0.9999m, "zero and .9999"),
+                new(-0.0001m, "negative zero and .0001"),
+                new(-0.5m, "negative zero and .5"),
+                new (0.50m, "zero and .5"),                        // trailing zero trimmed
+                new (0.05m, "zero and .05"),
+                new (1234.0m, "one thousand two hundred thirty-four"),
+                new (1234.7m, "one thousand two hundred thirty-four and .7"),
+                new (-345.7m, "negative three hundred forty-five and .7"),
+            ]),
+            new(FractionOption.DecimalWords,
+            [
+                new(0.0m, "zero"),
+                new(0.0001m, "zero point zero zero zero one"),
+                new(0.25m, "zero point two five"),
+                new(0.5m, "zero point five"),
+                new(0.75m, "zero point seven five"),
+                new(0.9999m, "zero point nine nine nine nine"),
+                new(-0.0001m, "negative zero point zero zero zero one"),
+                new(-0.5m, "negative zero point five"),
+                new (0.05m, "zero point zero five"),               // leading zero is spoken
+                new (0.50m, "zero point five"),
+                new (1234.7m, "one thousand two hundred thirty-four point seven"),
+                new (-345.7m, "negative three hundred forty-five point seven"),
+                new (345.7m, "three hundred forty-five point seven")
             ]),
             new(FractionOption.Fraction,
             [
@@ -226,6 +268,10 @@ namespace WordifyTests
                 new(0.75m, "zero and 3/4"),
                 new(0.33m, "zero and 33/100"),
                 new(0.66m, "zero and 33/50"),
+                new(-0.001m, "negative zero and 1/1000"),
+                new(-0.5m, "negative zero and 1/2"),
+                new (1.5m, "one and 1/2"),
+                new (-345.7m, "negative three hundred forty-five and 7/10"),
             ]),
             new(FractionOption.Words,
             [
@@ -235,6 +281,9 @@ namespace WordifyTests
                 new(0.75m, "zero and three fourths"),
                 new(0.33m, "zero and thirty-three one hundredths"),
                 new(0.66m, "zero and thirty-three fiftieths"),
+                new(-0.0m, "zero"),
+                new(-0.5m, "negative zero and one half"),
+                new (2.75m, "two and three fourths"),
             ]),
             new(FractionOption.Check,
             [
@@ -249,6 +298,15 @@ namespace WordifyTests
                 new(0.66m, "zero and 66/100"),
                 new(0.0001m, "zero and 00/100"),
                 new(0.9999m, "one and 00/100"),
+                new(-0.001m, "zero and 00/100"),
+                new(-0.5m, "negative zero and 50/100"),
+                new (0.005m, "zero and 01/100"),                   // cents midpoints round away from zero
+                new (0.015m, "zero and 02/100"),
+                new (0.025m, "zero and 03/100"),                   // half-to-even would give 02
+                new (123.45m, "one hundred twenty-three and 45/100"),
+                new (1.9999m, "two and 00/100"),                   // carry with a nonzero whole part
+                new (-1.9999m, "negative two and 00/100"),         // carry direction for negatives
+                new (-345.7m, "negative three hundred forty-five and 70/100"),
             ]),
             new(FractionOption.UsCurrency,
             [
@@ -262,6 +320,14 @@ namespace WordifyTests
                 new(0.66m, "zero dollars and sixty-six cents"),
                 new(0.0001m, "zero dollars and no cents"),
                 new(0.9999m, "one dollar and no cents"),
+                new(-0.001m, "zero dollars and no cents"),
+                new(-0.5m, "negative zero dollars and fifty cents"),
+                new (0.005m, "zero dollars and one cent"),
+                new (1.01m, "one dollar and one cent"),            // singular dollar, singular cent
+                new (2.01m, "two dollars and one cent"),
+                new (99.999m, "one hundred dollars and no cents"), // carry changes the plural
+                new (-99.999m, "negative one hundred dollars and no cents"),
+                new (123.45m, "one hundred twenty-three dollars and forty-five cents"),
             ])
         ];
 

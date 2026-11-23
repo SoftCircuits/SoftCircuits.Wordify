@@ -45,5 +45,10 @@ namespace SoftCircuits.Wordify
         /// Display the fraction portion as US currency (e.g. &quot;seventy-five cents&quot;).
         /// </summary>
         UsCurrency,
+
+        /// <summary>
+        /// Display any fractional portion by speaking each digit (e.g. &quot;four point seven five&quot;).
+        /// </summary>
+        DecimalWords,
     }
 }

@@ -4,6 +4,7 @@
 
 using SoftCircuits.Wordify.Helpers;
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -61,9 +62,13 @@ namespace SoftCircuits.Wordify
         public static string Wordify(this decimal value, FractionOption format = FractionOption.Fraction)
         {
             string? decimalPart = BuildNumberString(ref value, format);
-            decimal wholePart = Math.Floor(value);
+            decimal wholePart = Math.Truncate(value);
 
-            StringBuilder builder = new(BuildNumberString(wholePart));
+            StringBuilder builder = new();
+            // Truncating a value such as -0.5 leaves zero, which would lose the sign
+            if (value < 0 && wholePart == 0 && decimalPart != null)
+                builder.Append("negative ");
+            builder.Append(BuildNumberString(wholePart));
             if (format == FractionOption.UsCurrency)
             {
                 builder.Append(' ');
@@ -71,13 +76,23 @@ namespace SoftCircuits.Wordify
             }
             if (decimalPart != null)
             {
-                builder.Append(" and ");
+                builder.Append(format == FractionOption.DecimalWords ? " point " : " and ");
                 builder.Append(decimalPart);
             }
             return builder.ToString();
         }
 
         #region Private methods
+
+        /// <summary>
+        /// Custom numeric format for the fractional part of a decimal (a value from 0 up to
+        /// but not including 1). Prints every decimal digit without rounding and trims
+        /// trailing zeros, so 0.50 becomes "0.5" and 0.0001 becomes "0.0001". The 28 optional
+        /// digits (#) match the most decimal places a <see cref="decimal"/> can hold. The
+        /// required leading zero (0.) means the result always starts with "0.", which callers
+        /// rely on when they strip it. Use with <see cref="CultureInfo.InvariantCulture"/>.
+        /// </summary>
+        private const string FractionDigitsFormat = "0.############################";
 
         /// <summary>
         /// Words for digits 0 through 9.
@@ -268,7 +283,7 @@ namespace SoftCircuits.Wordify
             switch (format)
             {
                 case FractionOption.Round:
-                    value = Math.Round(value);
+                    value = Math.Round(value, MidpointRounding.AwayFromZero);
                     break;
 
                 case FractionOption.Truncate:
@@ -276,7 +291,22 @@ namespace SoftCircuits.Wordify
                     break;
 
                 case FractionOption.Decimal:
-                    fraction = fractionalPart.ToString(".0##");
+                    if (fractionalPart != 0)
+                    {
+                        // Trim trailing zeros, then drop the leading zero (0.75 becomes .75)
+                        fraction = fractionalPart.ToString(FractionDigitsFormat, CultureInfo.InvariantCulture)[1..];
+                    }
+                    break;
+
+                case FractionOption.DecimalWords:
+                    if (fractionalPart != 0)
+                    {
+                        // Format without trailing zeros, then speak each digit after the point
+                        string digits = fractionalPart.ToString(FractionDigitsFormat, CultureInfo.InvariantCulture);
+                        int dot = digits.IndexOf('.');
+                        if (dot >= 0)
+                            fraction = string.Join(' ', digits[(dot + 1)..].Select(c => Ones[c - '0']));
+                    }
                     break;
 
                 case FractionOption.Fraction:
@@ -312,24 +342,30 @@ namespace SoftCircuits.Wordify
 
                 case FractionOption.Check:
                     {
-                        int cents = (int)Math.Round(fractionalPart * 100.0m);
+                        int cents = (int)Math.Round(fractionalPart * 100.0m, MidpointRounding.AwayFromZero);
                         if (cents >= 100)
                         {
-                            value += 1;
+                            value += value < 0 ? -1 : 1;
                             cents = 0;
                         }
+                        // A negative amount that rounds to zero cents is just zero
+                        if (cents == 0 && Math.Truncate(value) == 0)
+                            value = 0;
                         fraction = $"{cents:00}/100";
                     }
                     break;
 
                 case FractionOption.UsCurrency:
                     {
-                        int cents = (int)Math.Round(fractionalPart * 100.0m);
+                        int cents = (int)Math.Round(fractionalPart * 100.0m, MidpointRounding.AwayFromZero);
                         if (cents >= 100)
                         {
-                            value += 1;
+                            value += value < 0 ? -1 : 1;
                             cents = 0;
                         }
+                        // A negative amount that rounds to zero cents is just zero
+                        if (cents == 0 && Math.Truncate(value) == 0)
+                            value = 0;
                         if (cents == 0)
                             fraction = "no cents";
                         else

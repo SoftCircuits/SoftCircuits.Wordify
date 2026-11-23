@@ -28,6 +28,7 @@ The `Wordify()` method has many overloads. The one that accepts floating point v
 | `345.7.Wordify(FractionOption.Words);` | three hundred forty-five and seven tenths |
 | `345.7.Wordify(FractionOption.UsCurrency);` | three hundred forty-five dollars and seventy cents |
 | `345.7.Wordify(FractionOption.Decimal);` | three hundred forty-five and .7 |
+| `345.7.Wordify(FractionOption.DecimalWords);` | three hundred forty-five point seven |
 | `345.7.Wordify(FractionOption.Round);` | three hundred forty-six |
 | `345.7.Wordify(FractionOption.Truncate);` | three hundred forty-five |
 
