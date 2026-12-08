@@ -41,7 +41,8 @@ namespace SoftCircuits.Wordify.Helpers
                 value = Math.Abs(value);
 
             // Accuracy is the maximum relative error; convert to absolute maxError
-            decimal maxError = sign == 0 ? accuracy : value * accuracy;
+            decimal maxError = Math.Max(sign == 0 ? accuracy : value * accuracy, 0.00000001m);
+            //decimal maxError = sign == 0 ? accuracy : value * accuracy;
 
             int n = (int)Math.Floor(value);
             value -= n;

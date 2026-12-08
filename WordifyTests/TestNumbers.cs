@@ -335,7 +335,6 @@ namespace WordifyTests
         public void TestFractions()
         {
             // Default parameter
-
             Assert.AreEqual("zero", 0.0m.Wordify());
             Assert.AreEqual("zero and 1/2", 0.5m.Wordify());
             Assert.AreEqual("zero and 1/4", 0.25m.Wordify());
@@ -352,6 +351,21 @@ namespace WordifyTests
             Assert.AreEqual("three hundred forty-five", 345.7.Wordify(FractionOption.Truncate));
             Assert.AreEqual("three hundred forty-five and .7", 345.7.Wordify(FractionOption.Decimal));
             Assert.AreEqual("three hundred forty-five dollars and seventy cents", 345.7.Wordify(FractionOption.UsCurrency));
+
+            // Fractions
+            Assert.AreEqual("five", 5.0000000001m.Wordify(FractionOption.Fraction));
+            Assert.AreEqual("zero", 0.0000000001m.Wordify(FractionOption.Fraction));
+            Assert.AreEqual("zero", (-0.0000000001m).Wordify(FractionOption.Fraction));
+            Assert.AreEqual("zero", 0.000000001m.Wordify(FractionOption.Fraction));
+            Assert.AreEqual("zero and 1/50000000", 0.00000001m.Wordify(FractionOption.Fraction));
+            Assert.AreEqual("zero and 1/9090910", 0.0000001m.Wordify(FractionOption.Fraction));
+            Assert.AreEqual("zero and 1/990100", 0.000001m.Wordify(FractionOption.Fraction));
+            Assert.AreEqual("zero and 1/99901", 0.00001m.Wordify(FractionOption.Fraction));
+            Assert.AreEqual("zero and 1/10000", 0.0001m.Wordify(FractionOption.Fraction));
+            Assert.AreEqual("zero and 1/1000", 0.001m.Wordify(FractionOption.Fraction));
+            Assert.AreEqual("zero and 1/100", 0.01m.Wordify(FractionOption.Fraction));
+            Assert.AreEqual("zero and 1/10", 0.1m.Wordify(FractionOption.Fraction));
+            Assert.AreEqual("one and 1/10", 1.1m.Wordify(FractionOption.Fraction));
 
             Assert.AreEqual("three hundred forty-five and 67/100", 345.67.Wordify());
             Assert.AreEqual("twelve and 1/10", 12.1.Wordify());
